@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { useErp } from '../../context/ErpContext';
 import type { ErpSection } from '../../types/solar';
-import { BrandLogo } from '../public/BrandLogo';
 import { ClientsCrm } from './ClientsCrm';
 import { ContractsManager } from './ContractsManager';
 import { ErpDashboard } from './ErpDashboard';
@@ -108,8 +107,13 @@ export function ErpShell({ onBackToSite }: ErpShellProps) {
     <div className="min-h-screen bg-[#F8FAFC] text-[#0B192C] flex">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-[#0B192C] text-white border-r border-white/10 no-print">
-        <div className="h-16 px-5 flex items-center border-b border-white/10">
-          <BrandLogo tone="light" compact />
+        <div className="h-24 px-4 flex items-center justify-center border-b border-white/10 overflow-hidden shrink-0">
+          <img
+            src="https://i.postimg.cc/4NywBmM2/MEGA-ENERGIA-SOLAR-ESCRITA-BRANCA.png"
+            alt="Mega Energia Solar"
+            referrerPolicy="no-referrer"
+            className="w-[220px] h-auto max-w-none object-contain select-none"
+          />
         </div>
 
         <nav aria-label="Menu administrativo" className="flex-1 p-3 space-y-1 overflow-y-auto">
@@ -180,13 +184,20 @@ export function ErpShell({ onBackToSite }: ErpShellProps) {
             onClick={() => setMobileMenuOpen(false)}
           />
           <aside className="relative w-72 max-w-[85vw] bg-[#0B192C] text-white flex flex-col z-10">
-            <div className="h-16 px-5 flex items-center justify-between border-b border-white/10">
-              <BrandLogo tone="light" compact />
+            <div className="h-24 px-4 flex items-center justify-between gap-2 border-b border-white/10 overflow-hidden shrink-0">
+              <div className="flex-1 flex items-center justify-center overflow-hidden">
+                <img
+                  src="https://i.postimg.cc/4NywBmM2/MEGA-ENERGIA-SOLAR-ESCRITA-BRANCA.png"
+                  alt="Mega Energia Solar"
+                  referrerPolicy="no-referrer"
+                  className="w-[196px] h-auto max-w-none object-contain select-none"
+                />
+              </div>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Fechar menu administrativo"
-                className="p-2 text-slate-300 hover:text-white cursor-pointer"
+                className="p-2 text-slate-300 hover:text-white cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
