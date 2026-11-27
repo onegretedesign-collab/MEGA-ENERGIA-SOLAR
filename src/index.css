@@ -16,8 +16,8 @@
 @layer base {
   body {
     font-family: var(--font-sans);
-    color: #0B192C;
-    background-color: #F8FAFC;
+    color: #0B1622;
+    background-color: #FFFFFF;
     overflow-x: clip;
   }
 
@@ -76,38 +76,40 @@
   animation: subtleFloat 5s ease-in-out infinite;
 }
 
-/* Custom Range Slider for Savings Simulator */
+/* Custom Range Slider matching Solara dark-glass simulator */
 input[type="range"].solar-slider {
   -webkit-appearance: none;
   appearance: none;
+  height: 8px;
   background: transparent;
   cursor: pointer;
 }
 
 input[type="range"].solar-slider::-webkit-slider-runnable-track {
-  height: 10px;
+  height: 8px;
   border-radius: 9999px;
 }
 
 input[type="range"].solar-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 9999px;
   background: #FFB703;
-  border: 3px solid #0B192C;
+  border: 3px solid #FFF8E6;
   margin-top: -7px;
-  box-shadow: 0 2px 8px rgba(11, 25, 44, 0.35);
-  transition: transform 0.15s ease;
+  box-shadow: 0 0 16px rgba(255, 183, 3, 0.55);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 input[type="range"].solar-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.12);
+  transform: scale(1.14);
+  box-shadow: 0 0 22px rgba(255, 183, 3, 0.75);
 }
 
 input[type="range"].solar-slider:focus-visible::-webkit-slider-thumb {
-  outline: 3px solid #FB8500;
+  outline: 3px solid #FFB703;
   outline-offset: 2px;
 }
 
