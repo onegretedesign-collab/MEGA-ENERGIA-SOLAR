@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-navy-950: #07111F;
+  --color-navy-900: #0B192C;
+  --color-navy-800: #102A43;
+  --color-navy-700: #1E3A5F;
+  --color-solar-yellow: #FFB703;
+  --color-solar-orange: #FB8500;
+  --color-eco-green: #10B981;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    color: #0B192C;
+    background-color: #F8FAFC;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes solarDash {
+  0% {
+    stroke-dashoffset: 64;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes solarPulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+@keyframes subtleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-solar-dash {
+  stroke-dasharray: 8 8;
+  animation: solarDash 1.4s linear infinite;
+}
+
+.animate-whatsapp-ring {
+  animation: solarPulseRing 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-subtle-float {
+  animation: subtleFloat 5s ease-in-out infinite;
+}
+
+/* Custom Range Slider for Savings Simulator */
+input[type="range"].solar-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].solar-slider::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 9999px;
+}
+
+input[type="range"].solar-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #FFB703;
+  border: 3px solid #0B192C;
+  margin-top: -7px;
+  box-shadow: 0 2px 8px rgba(11, 25, 44, 0.35);
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].solar-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"].solar-slider:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid #FB8500;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-solar-dash,
+  .animate-whatsapp-ring,
+  .animate-subtle-float {
+    animation: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #0B192C !important;
+  }
+}

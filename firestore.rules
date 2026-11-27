@@ -1,0 +1,299 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() && request.auth.token.email == 'onegretedesign@gmail.com';
+    }
+
+    function isOwnerResource() {
+      return isSignedIn() && (existing().ownerId == request.auth.uid || isBootstrappedAdmin());
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isNonNegNumber(val) {
+      return (val is int || val is float) && val >= 0 && val <= 100000000;
+    }
+
+    function isValidCliente(data) {
+      return data.keys().hasAll(['ownerId', 'nome', 'documento', 'tipo', 'telefone', 'email', 'cidadePrincipal', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'nome', 'documento', 'tipo', 'telefone', 'email', 'cidadePrincipal', 'documentosObs', 'createdAt'])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidString(data.nome, 2, 140)
+        && isValidString(data.documento, 11, 24)
+        && data.tipo in ['Residencial', 'Comercial', 'Rural']
+        && isValidString(data.telefone, 8, 30)
+        && isValidString(data.email, 3, 140)
+        && isValidString(data.cidadePrincipal, 2, 80)
+        && isOptionalString(data, 'documentosObs', 400)
+        && isValidString(data.createdAt, 8, 40);
+    }
+
+    function isValidLocalInstalacao(data) {
+      return data.keys().hasAll(['ownerId', 'clienteId', 'rotulo', 'endereco', 'cidade', 'regiao', 'potenciaKwp', 'tipoSistema', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'clienteId', 'rotulo', 'endereco', 'cidade', 'regiao', 'unidadeConsumidora', 'coordenadas', 'potenciaKwp', 'tipoSistema', 'createdAt'])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidId(data.clienteId)
+        && isValidString(data.rotulo, 2, 100)
+        && isValidString(data.endereco, 4, 200)
+        && isValidString(data.cidade, 2, 80)
+        && isValidString(data.regiao, 2, 80)
+        && isOptionalString(data, 'unidadeConsumidora', 40)
+        && isOptionalString(data, 'coordenadas', 60)
+        && isNonNegNumber(data.potenciaKwp)
+        && data.tipoSistema in ['ON-GRID', 'OFF-GRID']
+        && isValidString(data.createdAt, 8, 40);
+    }
+
+    function isValidOrcamento(data) {
+      return data.keys().hasAll(['ownerId', 'clienteNome', 'clienteTelefone', 'cidade', 'consumoMedioKwh', 'valorContaMensal', 'tipoSistema', 'quantidadePlacas', 'potenciaKwp', 'inversor', 'valorTotal', 'margemLucroPercent', 'status', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'clienteId', 'clienteNome', 'clienteTelefone', 'cidade', 'consumoMedioKwh', 'valorContaMensal', 'tipoSistema', 'quantidadePlacas', 'potenciaKwp', 'inversor', 'valorTotal', 'custoEstimado', 'margemLucroPercent', 'status', 'contratoId', 'createdAt'])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isOptionalString(data, 'clienteId', 128)
+        && isValidString(data.clienteNome, 2, 140)
+        && isValidString(data.clienteTelefone, 8, 30)
+        && isValidString(data.cidade, 2, 80)
+        && isNonNegNumber(data.consumoMedioKwh)
+        && isNonNegNumber(data.valorContaMensal)
+        && data.tipoSistema in ['ON-GRID', 'OFF-GRID']
+        && isNonNegNumber(data.quantidadePlacas)
+        && isNonNegNumber(data.potenciaKwp)
+        && isValidString(data.inversor, 2, 120)
+        && isNonNegNumber(data.valorTotal)
+        && (!('custoEstimado' in data) || isNonNegNumber(data.custoEstimado))
+        && isNonNegNumber(data.margemLucroPercent)
+        && data.status in ['Em Análise', 'Enviado', 'Aprovado', 'Recusado']
+        && isOptionalString(data, 'contratoId', 128)
+        && isValidString(data.createdAt, 8, 40);
+    }
+
+    function isValidContrato(data) {
+      return data.keys().hasAll(['ownerId', 'codigo', 'clienteId', 'clienteNome', 'cidade', 'tipoSistema', 'potenciaKwp', 'valorTotal', 'formaPagamento', 'parcelasTotal', 'parcelasPagas', 'dataAssinatura', 'prazoEntrega', 'garantiaPlacasAnos', 'garantiaInversorAnos', 'garantiaMaoObraAnos', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'codigo', 'clienteId', 'clienteNome', 'orcamentoId', 'cidade', 'tipoSistema', 'potenciaKwp', 'valorTotal', 'formaPagamento', 'parcelasTotal', 'parcelasPagas', 'dataAssinatura', 'prazoEntrega', 'garantiaPlacasAnos', 'garantiaInversorAnos', 'garantiaMaoObraAnos', 'createdAt'])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidString(data.codigo, 3, 40)
+        && isValidId(data.clienteId)
+        && isValidString(data.clienteNome, 2, 140)
+        && isOptionalString(data, 'orcamentoId', 128)
+        && isValidString(data.cidade, 2, 80)
+        && data.tipoSistema in ['ON-GRID', 'OFF-GRID']
+        && isNonNegNumber(data.potenciaKwp)
+        && isNonNegNumber(data.valorTotal)
+        && data.formaPagamento in ['À Vista', 'Financiado', 'Parcelado']
+        && isNonNegNumber(data.parcelasTotal)
+        && isNonNegNumber(data.parcelasPagas)
+        && isValidString(data.dataAssinatura, 8, 20)
+        && isValidString(data.prazoEntrega, 8, 20)
+        && isNonNegNumber(data.garantiaPlacasAnos)
+        && isNonNegNumber(data.garantiaInversorAnos)
+        && isNonNegNumber(data.garantiaMaoObraAnos)
+        && isValidString(data.createdAt, 8, 40);
+    }
+
+    function isValidInstalacao(data) {
+      return data.keys().hasAll(['ownerId', 'contratoId', 'clienteNome', 'cidade', 'tipoSistema', 'potenciaKwp', 'etapaIndex', 'equipeTecnica', 'dataPrevista', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'contratoId', 'clienteNome', 'cidade', 'tipoSistema', 'potenciaKwp', 'etapaIndex', 'equipeTecnica', 'dataPrevista', 'observacoes', 'fotosResumo', 'createdAt'])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidId(data.contratoId)
+        && isValidString(data.clienteNome, 2, 140)
+        && isValidString(data.cidade, 2, 80)
+        && data.tipoSistema in ['ON-GRID', 'OFF-GRID']
+        && isNonNegNumber(data.potenciaKwp)
+        && (data.etapaIndex is int) && data.etapaIndex >= 0 && data.etapaIndex <= 6
+        && isValidString(data.equipeTecnica, 2, 120)
+        && isValidString(data.dataPrevista, 8, 20)
+        && isOptionalString(data, 'observacoes', 600)
+        && isOptionalString(data, 'fotosResumo', 300)
+        && isValidString(data.createdAt, 8, 40);
+    }
+
+    function isValidFornecimentoGasto(data) {
+      return data.keys().hasAll(['ownerId', 'fornecedor', 'descricao', 'categoria', 'valor', 'data', 'statusEntrega', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'fornecedor', 'descricao', 'categoria', 'instalacaoId', 'obraNome', 'valor', 'data', 'statusEntrega', 'createdAt'])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidString(data.fornecedor, 2, 120)
+        && isValidString(data.descricao, 2, 200)
+        && data.categoria in ['Kit Fotovoltaico', 'Estruturas e Cabos', 'Inversor / Bateria', 'Mão de Obra', 'Frete e Taxas', 'Despesa Fixa']
+        && isOptionalString(data, 'instalacaoId', 128)
+        && isOptionalString(data, 'obraNome', 140)
+        && isNonNegNumber(data.valor)
+        && isValidString(data.data, 8, 20)
+        && data.statusEntrega in ['Comprado', 'Em Trânsito', 'Entregue na Obra', 'Pago']
+        && isValidString(data.createdAt, 8, 40);
+    }
+
+    function isValidManutencao(data) {
+      return data.keys().hasAll(['ownerId', 'clienteId', 'clienteNome', 'localId', 'localRotulo', 'tipo', 'dataRealizacao', 'proximaPreventiva', 'tecnico', 'custo', 'status', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'clienteId', 'clienteNome', 'localId', 'localRotulo', 'tipo', 'dataRealizacao', 'proximaPreventiva', 'tecnico', 'pecasTrocadas', 'custo', 'observacoes', 'status', 'createdAt'])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidId(data.clienteId)
+        && isValidString(data.clienteNome, 2, 140)
+        && isValidId(data.localId)
+        && isValidString(data.localRotulo, 2, 120)
+        && data.tipo in ['Preventiva', 'Corretiva', 'Limpeza de Módulos', 'Troca de Inversor', 'Atualização de Monitoramento']
+        && isValidString(data.dataRealizacao, 8, 20)
+        && isValidString(data.proximaPreventiva, 8, 20)
+        && isValidString(data.tecnico, 2, 100)
+        && isOptionalString(data, 'pecasTrocadas', 240)
+        && isNonNegNumber(data.custo)
+        && isOptionalString(data, 'observacoes', 500)
+        && data.status in ['Concluída', 'Agendada']
+        && isValidString(data.createdAt, 8, 40);
+    }
+
+    function isValidConsumoGeracao(data) {
+      return data.keys().hasAll(['ownerId', 'mes', 'ordem', 'consumoKwh', 'geracaoKwh', 'receita', 'gastos', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'mes', 'ordem', 'consumoKwh', 'geracaoKwh', 'receita', 'gastos', 'createdAt'])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidString(data.mes, 3, 20)
+        && isNonNegNumber(data.ordem)
+        && isNonNegNumber(data.consumoKwh)
+        && isNonNegNumber(data.geracaoKwh)
+        && isNonNegNumber(data.receita)
+        && isNonNegNumber(data.gastos)
+        && isValidString(data.createdAt, 8, 40);
+    }
+
+    function isValidLeadSite(data) {
+      return data.keys().hasAll(['nome', 'telefone', 'cidade', 'tipoImovel', 'contaMensal', 'createdAt'])
+        && data.keys().hasOnly(['nome', 'telefone', 'cidade', 'tipoImovel', 'contaMensal', 'mensagem', 'createdAt'])
+        && isValidString(data.nome, 2, 120)
+        && isValidString(data.telefone, 8, 30)
+        && isValidString(data.cidade, 2, 80)
+        && data.tipoImovel in ['Residencial', 'Comercial', 'Rural']
+        && isNonNegNumber(data.contaMensal)
+        && isOptionalString(data, 'mensagem', 500)
+        && isValidString(data.createdAt, 8, 40);
+    }
+
+    match /clientes/{clienteId} {
+      allow get: if isValidId(clienteId) && isOwnerResource();
+      allow list: if isOwnerResource();
+      allow create: if isSignedIn() && isValidId(clienteId) && isValidCliente(incoming());
+      allow update: if isSignedIn() && isValidId(clienteId) && isOwnerResource() && isValidCliente(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['nome', 'documento', 'tipo', 'telefone', 'email', 'cidadePrincipal', 'documentosObs']);
+      allow delete: if isValidId(clienteId) && isOwnerResource();
+    }
+
+    match /locais_instalacao/{localId} {
+      allow get: if isValidId(localId) && isOwnerResource();
+      allow list: if isOwnerResource();
+      allow create: if isSignedIn() && isValidId(localId) && isValidLocalInstalacao(incoming());
+      allow update: if isSignedIn() && isValidId(localId) && isOwnerResource() && isValidLocalInstalacao(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['rotulo', 'endereco', 'cidade', 'regiao', 'unidadeConsumidora', 'coordenadas', 'potenciaKwp', 'tipoSistema']);
+      allow delete: if isValidId(localId) && isOwnerResource();
+    }
+
+    match /orcamentos/{orcamentoId} {
+      allow get: if isValidId(orcamentoId) && isOwnerResource();
+      allow list: if isOwnerResource();
+      allow create: if isSignedIn() && isValidId(orcamentoId) && isValidOrcamento(incoming());
+      allow update: if isSignedIn() && isValidId(orcamentoId) && isOwnerResource() && isValidOrcamento(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['clienteId', 'clienteNome', 'clienteTelefone', 'cidade', 'consumoMedioKwh', 'valorContaMensal', 'tipoSistema', 'quantidadePlacas', 'potenciaKwp', 'inversor', 'valorTotal', 'custoEstimado', 'margemLucroPercent', 'status', 'contratoId']);
+      allow delete: if isValidId(orcamentoId) && isOwnerResource();
+    }
+
+    match /contratos/{contratoId} {
+      allow get: if isValidId(contratoId) && isOwnerResource();
+      allow list: if isOwnerResource();
+      allow create: if isSignedIn() && isValidId(contratoId) && isValidContrato(incoming());
+      allow update: if isSignedIn() && isValidId(contratoId) && isOwnerResource() && isValidContrato(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['formaPagamento', 'parcelasTotal', 'parcelasPagas', 'prazoEntrega', 'garantiaPlacasAnos', 'garantiaInversorAnos', 'garantiaMaoObraAnos']);
+      allow delete: if isValidId(contratoId) && isOwnerResource();
+    }
+
+    match /instalacoes/{instalacaoId} {
+      allow get: if isValidId(instalacaoId) && isOwnerResource();
+      allow list: if isOwnerResource();
+      allow create: if isSignedIn() && isValidId(instalacaoId) && isValidInstalacao(incoming());
+      allow update: if isSignedIn() && isValidId(instalacaoId) && isOwnerResource() && isValidInstalacao(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['etapaIndex', 'equipeTecnica', 'dataPrevista', 'observacoes', 'fotosResumo']);
+      allow delete: if isValidId(instalacaoId) && isOwnerResource();
+    }
+
+    match /fornecimentos_gastos/{gastoId} {
+      allow get: if isValidId(gastoId) && isOwnerResource();
+      allow list: if isOwnerResource();
+      allow create: if isSignedIn() && isValidId(gastoId) && isValidFornecimentoGasto(incoming());
+      allow update: if isSignedIn() && isValidId(gastoId) && isOwnerResource() && isValidFornecimentoGasto(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['fornecedor', 'descricao', 'categoria', 'instalacaoId', 'obraNome', 'valor', 'data', 'statusEntrega']);
+      allow delete: if isValidId(gastoId) && isOwnerResource();
+    }
+
+    match /manutencoes/{manutencaoId} {
+      allow get: if isValidId(manutencaoId) && isOwnerResource();
+      allow list: if isOwnerResource();
+      allow create: if isSignedIn() && isValidId(manutencaoId) && isValidManutencao(incoming());
+      allow update: if isSignedIn() && isValidId(manutencaoId) && isOwnerResource() && isValidManutencao(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['tipo', 'dataRealizacao', 'proximaPreventiva', 'tecnico', 'pecasTrocadas', 'custo', 'observacoes', 'status']);
+      allow delete: if isValidId(manutencaoId) && isOwnerResource();
+    }
+
+    match /consumo_geracao/{metricaId} {
+      allow get: if isValidId(metricaId) && isOwnerResource();
+      allow list: if isOwnerResource();
+      allow create: if isSignedIn() && isValidId(metricaId) && isValidConsumoGeracao(incoming());
+      allow update: if isSignedIn() && isValidId(metricaId) && isOwnerResource() && isValidConsumoGeracao(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['consumoKwh', 'geracaoKwh', 'receita', 'gastos']);
+      allow delete: if isValidId(metricaId) && isOwnerResource();
+    }
+
+    match /leads_site/{leadId} {
+      allow get: if isValidId(leadId) && isBootstrappedAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(leadId) && isValidLeadSite(incoming());
+      allow update, delete: if isValidId(leadId) && isBootstrappedAdmin();
+    }
+  }
+}

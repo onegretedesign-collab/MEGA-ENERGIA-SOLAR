@@ -1,0 +1,6 @@
+{
+  "name": "Mega Energia Solar",
+  "description": "Plataforma institucional de alta conversão e sistema administrativo ERP & CRM Solar da Mega Energia Solar em Quirinópolis - GO.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

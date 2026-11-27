@@ -1,0 +1,220 @@
+{
+  "entities": {
+    "Cliente": {
+      "title": "Cliente",
+      "description": "Cadastro de cliente residencial, comercial ou rural no CRM da Mega Energia Solar.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "nome": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "documento": { "type": "string", "minLength": 11, "maxLength": 24 },
+        "tipo": { "type": "string", "enum": ["Residencial", "Comercial", "Rural"] },
+        "telefone": { "type": "string", "minLength": 8, "maxLength": 30 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "cidadePrincipal": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "documentosObs": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "nome", "documento", "tipo", "telefone", "email", "cidadePrincipal", "createdAt"]
+    },
+    "LocalInstalacao": {
+      "title": "LocalInstalacao",
+      "description": "Unidade consumidora e endereço físico de instalação fotovoltaica vinculada a um cliente.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "clienteId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "rotulo": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "endereco": { "type": "string", "minLength": 4, "maxLength": 200 },
+        "cidade": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "regiao": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "unidadeConsumidora": { "type": "string", "maxLength": 40 },
+        "coordenadas": { "type": "string", "maxLength": 60 },
+        "potenciaKwp": { "type": "number" },
+        "tipoSistema": { "type": "string", "enum": ["ON-GRID", "OFF-GRID"] },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "clienteId", "rotulo", "endereco", "cidade", "regiao", "potenciaKwp", "tipoSistema", "createdAt"]
+    },
+    "Orcamento": {
+      "title": "Orcamento",
+      "description": "Proposta comercial e dimensionamento fotovoltaico para um cliente.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "clienteId": { "type": "string", "maxLength": 128 },
+        "clienteNome": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "clienteTelefone": { "type": "string", "minLength": 8, "maxLength": 30 },
+        "cidade": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "consumoMedioKwh": { "type": "number" },
+        "valorContaMensal": { "type": "number" },
+        "tipoSistema": { "type": "string", "enum": ["ON-GRID", "OFF-GRID"] },
+        "quantidadePlacas": { "type": "number" },
+        "potenciaKwp": { "type": "number" },
+        "inversor": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "valorTotal": { "type": "number" },
+        "custoEstimado": { "type": "number" },
+        "margemLucroPercent": { "type": "number" },
+        "status": { "type": "string", "enum": ["Em Análise", "Enviado", "Aprovado", "Recusado"] },
+        "contratoId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "clienteNome", "clienteTelefone", "cidade", "consumoMedioKwh", "valorContaMensal", "tipoSistema", "quantidadePlacas", "potenciaKwp", "inversor", "valorTotal", "margemLucroPercent", "status", "createdAt"]
+    },
+    "Contrato": {
+      "title": "Contrato",
+      "description": "Contrato formal de venda e instalação de sistema solar.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "codigo": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "clienteId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "clienteNome": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "orcamentoId": { "type": "string", "maxLength": 128 },
+        "cidade": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "tipoSistema": { "type": "string", "enum": ["ON-GRID", "OFF-GRID"] },
+        "potenciaKwp": { "type": "number" },
+        "valorTotal": { "type": "number" },
+        "formaPagamento": { "type": "string", "enum": ["À Vista", "Financiado", "Parcelado"] },
+        "parcelasTotal": { "type": "number" },
+        "parcelasPagas": { "type": "number" },
+        "dataAssinatura": { "type": "string", "maxLength": 20 },
+        "prazoEntrega": { "type": "string", "maxLength": 20 },
+        "garantiaPlacasAnos": { "type": "number" },
+        "garantiaInversorAnos": { "type": "number" },
+        "garantiaMaoObraAnos": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "codigo", "clienteId", "clienteNome", "cidade", "tipoSistema", "potenciaKwp", "valorTotal", "formaPagamento", "parcelasTotal", "parcelasPagas", "dataAssinatura", "prazoEntrega", "garantiaPlacasAnos", "garantiaInversorAnos", "garantiaMaoObraAnos", "createdAt"]
+    },
+    "Instalacao": {
+      "title": "Instalacao",
+      "description": "Acompanhamento de obra fotovoltaica em 7 etapas no Kanban.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "contratoId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "clienteNome": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "cidade": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "tipoSistema": { "type": "string", "enum": ["ON-GRID", "OFF-GRID"] },
+        "potenciaKwp": { "type": "number" },
+        "etapaIndex": { "type": "number" },
+        "equipeTecnica": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "dataPrevista": { "type": "string", "maxLength": 20 },
+        "observacoes": { "type": "string", "maxLength": 600 },
+        "fotosResumo": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "contratoId", "clienteNome", "cidade", "tipoSistema", "potenciaKwp", "etapaIndex", "equipeTecnica", "dataPrevista", "createdAt"]
+    },
+    "FornecimentoGasto": {
+      "title": "FornecimentoGasto",
+      "description": "Registro de custos de kits fotovoltaicos, fornecedores e despesas operacionais.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fornecedor": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "descricao": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "categoria": { "type": "string", "enum": ["Kit Fotovoltaico", "Estruturas e Cabos", "Inversor / Bateria", "Mão de Obra", "Frete e Taxas", "Despesa Fixa"] },
+        "instalacaoId": { "type": "string", "maxLength": 128 },
+        "obraNome": { "type": "string", "maxLength": 140 },
+        "valor": { "type": "number" },
+        "data": { "type": "string", "maxLength": 20 },
+        "statusEntrega": { "type": "string", "enum": ["Comprado", "Em Trânsito", "Entregue na Obra", "Pago"] },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "fornecedor", "descricao", "categoria", "valor", "data", "statusEntrega", "createdAt"]
+    },
+    "Manutencao": {
+      "title": "Manutencao",
+      "description": "Histórico de manutenções preventivas e corretivas por cliente e local.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "clienteId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "clienteNome": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "localId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "localRotulo": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "tipo": { "type": "string", "enum": ["Preventiva", "Corretiva", "Limpeza de Módulos", "Troca de Inversor", "Atualização de Monitoramento"] },
+        "dataRealizacao": { "type": "string", "maxLength": 20 },
+        "proximaPreventiva": { "type": "string", "maxLength": 20 },
+        "tecnico": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "pecasTrocadas": { "type": "string", "maxLength": 240 },
+        "custo": { "type": "number" },
+        "observacoes": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["Concluída", "Agendada"] },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "clienteId", "clienteNome", "localId", "localRotulo", "tipo", "dataRealizacao", "proximaPreventiva", "tecnico", "custo", "status", "createdAt"]
+    },
+    "ConsumoGeracao": {
+      "title": "ConsumoGeracao",
+      "description": "Série mensal de consumo versus geração solar (kWh) e receitas versus gastos.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "mes": { "type": "string", "minLength": 3, "maxLength": 20 },
+        "ordem": { "type": "number" },
+        "consumoKwh": { "type": "number" },
+        "geracaoKwh": { "type": "number" },
+        "receita": { "type": "number" },
+        "gastos": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "mes", "ordem", "consumoKwh", "geracaoKwh", "receita", "gastos", "createdAt"]
+    },
+    "LeadSite": {
+      "title": "LeadSite",
+      "description": "Solicitação pública de orçamento enviada pela landing page institucional.",
+      "type": "object",
+      "properties": {
+        "nome": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "telefone": { "type": "string", "minLength": 8, "maxLength": 30 },
+        "cidade": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "tipoImovel": { "type": "string", "enum": ["Residencial", "Comercial", "Rural"] },
+        "contaMensal": { "type": "number" },
+        "mensagem": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["nome", "telefone", "cidade", "tipoImovel", "contaMensal", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/clientes/{clienteId}": {
+      "schema": { "$ref": "#/entities/Cliente" },
+      "description": "Cadastro de clientes do CRM da Mega Energia Solar."
+    },
+    "/locais_instalacao/{localId}": {
+      "schema": { "$ref": "#/entities/LocalInstalacao" },
+      "description": "Locais de venda e unidades consumidoras de cada cliente."
+    },
+    "/orcamentos/{orcamentoId}": {
+      "schema": { "$ref": "#/entities/Orcamento" },
+      "description": "Orçamentos e propostas comerciais fotovoltaicas."
+    },
+    "/contratos/{contratoId}": {
+      "schema": { "$ref": "#/entities/Contrato" },
+      "description": "Contratos fechados, parcelas e garantias."
+    },
+    "/instalacoes/{instalacaoId}": {
+      "schema": { "$ref": "#/entities/Instalacao" },
+      "description": "Obras fotovoltaicas acompanhadas nas 7 etapas."
+    },
+    "/fornecimentos_gastos/{gastoId}": {
+      "schema": { "$ref": "#/entities/FornecimentoGasto" },
+      "description": "Compras de kits, fornecedores e despesas operacionais."
+    },
+    "/manutencoes/{manutencaoId}": {
+      "schema": { "$ref": "#/entities/Manutencao" },
+      "description": "Histórico e agenda de manutenções preventivas e corretivas."
+    },
+    "/consumo_geracao/{metricaId}": {
+      "schema": { "$ref": "#/entities/ConsumoGeracao" },
+      "description": "Série histórica mensal de kWh consumidos vs. gerados e receitas vs. gastos."
+    },
+    "/leads_site/{leadId}": {
+      "schema": { "$ref": "#/entities/LeadSite" },
+      "description": "Leads públicos captados pelo formulário de orçamento do site."
+    }
+  }
+}
