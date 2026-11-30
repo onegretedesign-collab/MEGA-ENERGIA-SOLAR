@@ -1,3 +1,4 @@
+import { PORTFOLIO_PROJECTS } from '../constants/company';
 import type {
   Cliente,
   ConsumoGeracao,
@@ -8,6 +9,7 @@ import type {
   LocalInstalacao,
   Manutencao,
   Orcamento,
+  PortfolioProject,
 } from '../types/solar';
 
 export interface ErpSeedBundle {
@@ -20,6 +22,29 @@ export interface ErpSeedBundle {
   manutencoes: Manutencao[];
   consumoGeracao: ConsumoGeracao[];
   leads: LeadSite[];
+  projetosPortfolio: PortfolioProject[];
+}
+
+export function createInitialPortfolioProjects(ownerId: string): PortfolioProject[] {
+  const baseDates = [
+    '2026-10-12T10:00:00Z',
+    '2026-10-25T14:30:00Z',
+    '2026-11-10T09:15:00Z',
+  ];
+  return PORTFOLIO_PROJECTS.map((proj, index) => ({
+    id: proj.id,
+    ownerId,
+    title: proj.title,
+    city: proj.city,
+    category: proj.category,
+    systemType: proj.systemType,
+    powerKwp: proj.powerKwp,
+    modules: proj.modules,
+    annualSavings: proj.annualSavings,
+    summary: proj.summary,
+    images: [proj.image],
+    createdAt: baseDates[index] ?? '2026-11-15T10:00:00Z',
+  }));
 }
 
 export function createSeedData(ownerId: string): ErpSeedBundle {
@@ -760,6 +785,8 @@ export function createSeedData(ownerId: string): ErpSeedBundle {
     },
   ];
 
+  const projetosPortfolio = createInitialPortfolioProjects(ownerId);
+
   return {
     clientes,
     locais,
@@ -770,5 +797,6 @@ export function createSeedData(ownerId: string): ErpSeedBundle {
     manutencoes,
     consumoGeracao,
     leads,
+    projetosPortfolio,
   };
 }

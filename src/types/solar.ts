@@ -161,6 +161,21 @@ export interface LeadSite {
   createdAt: string;
 }
 
+export interface PortfolioProject {
+  id: string;
+  ownerId: string;
+  title: string;
+  city: string;
+  category: PropertyType;
+  systemType: SystemType;
+  powerKwp: number;
+  modules: number;
+  annualSavings: number;
+  summary: string;
+  images: string[];
+  createdAt: string;
+}
+
 export type ErpSection =
   | 'dashboard'
   | 'orcamentos'
@@ -168,4 +183,5 @@ export type ErpSection =
   | 'contratos'
   | 'gastos'
   | 'relatorios'
-  | 'clientes';
+  | 'clientes'
+  | 'projetos';

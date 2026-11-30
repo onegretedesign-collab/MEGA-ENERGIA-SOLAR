@@ -177,6 +177,25 @@
         "createdAt": { "type": "string", "maxLength": 40 }
       },
       "required": ["nome", "telefone", "cidade", "tipoImovel", "contaMensal", "createdAt"]
+    },
+    "PortfolioProject": {
+      "title": "PortfolioProject",
+      "description": "Projeto de usina solar exibido no portfólio público da Mega Energia Solar (sem PII).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "category": { "type": "string", "enum": ["Residencial", "Comercial", "Rural"] },
+        "systemType": { "type": "string", "enum": ["ON-GRID", "OFF-GRID"] },
+        "powerKwp": { "type": "number" },
+        "modules": { "type": "number" },
+        "annualSavings": { "type": "number" },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "images": { "type": "array", "description": "Lista de 1 a 8 fotos do projeto (URL ou imagem comprimida)." },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "title", "city", "category", "systemType", "powerKwp", "modules", "annualSavings", "summary", "images", "createdAt"]
     }
   },
   "firestore": {
@@ -215,6 +234,10 @@
     "/leads_site/{leadId}": {
       "schema": { "$ref": "#/entities/LeadSite" },
       "description": "Leads públicos captados pelo formulário de orçamento do site."
+    },
+    "/projetos_portfolio/{projetoId}": {
+      "schema": { "$ref": "#/entities/PortfolioProject" },
+      "description": "Projetos e usinas entregues exibidos na seção pública Projetos do site."
     }
   }
 }

@@ -201,6 +201,41 @@ service cloud.firestore {
         && isValidString(data.createdAt, 8, 40);
     }
 
+    function isValidImageEntry(val) {
+      return val is string && val.size() >= 4 && val.size() <= 260000;
+    }
+
+    function isValidImageList(imgs) {
+      return imgs is list
+        && imgs.size() >= 1
+        && imgs.size() <= 8
+        && isValidImageEntry(imgs[0])
+        && (imgs.size() < 2 || isValidImageEntry(imgs[1]))
+        && (imgs.size() < 3 || isValidImageEntry(imgs[2]))
+        && (imgs.size() < 4 || isValidImageEntry(imgs[3]))
+        && (imgs.size() < 5 || isValidImageEntry(imgs[4]))
+        && (imgs.size() < 6 || isValidImageEntry(imgs[5]))
+        && (imgs.size() < 7 || isValidImageEntry(imgs[6]))
+        && (imgs.size() < 8 || isValidImageEntry(imgs[7]));
+    }
+
+    function isValidPortfolioProject(data) {
+      return data.keys().hasAll(['ownerId', 'title', 'city', 'category', 'systemType', 'powerKwp', 'modules', 'annualSavings', 'summary', 'images', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'city', 'category', 'systemType', 'powerKwp', 'modules', 'annualSavings', 'summary', 'images', 'createdAt'])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidString(data.title, 3, 140)
+        && isValidString(data.city, 2, 80)
+        && data.category in ['Residencial', 'Comercial', 'Rural']
+        && data.systemType in ['ON-GRID', 'OFF-GRID']
+        && isNonNegNumber(data.powerKwp)
+        && isNonNegNumber(data.modules)
+        && isNonNegNumber(data.annualSavings)
+        && isValidString(data.summary, 10, 600)
+        && isValidImageList(data.images)
+        && isValidString(data.createdAt, 8, 40);
+    }
+
     match /clientes/{clienteId} {
       allow get: if isValidId(clienteId) && isOwnerResource();
       allow list: if isOwnerResource();
@@ -294,6 +329,17 @@ service cloud.firestore {
       allow list: if isBootstrappedAdmin();
       allow create: if isValidId(leadId) && isValidLeadSite(incoming());
       allow update, delete: if isValidId(leadId) && isBootstrappedAdmin();
+    }
+
+    match /projetos_portfolio/{projetoId} {
+      allow get: if isValidId(projetoId);
+      allow list: if true;
+      allow create: if isSignedIn() && isValidId(projetoId) && isValidPortfolioProject(incoming());
+      allow update: if isSignedIn() && isValidId(projetoId) && isOwnerResource() && isValidPortfolioProject(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'city', 'category', 'systemType', 'powerKwp', 'modules', 'annualSavings', 'summary', 'images']);
+      allow delete: if isValidId(projetoId) && isOwnerResource();
     }
   }
 }

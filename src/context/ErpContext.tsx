@@ -13,7 +13,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { auth, db, googleProvider, handleFirestoreError, OperationType } from '../lib/firebase';
-import { createSeedData } from '../data/seedData';
+import { createInitialPortfolioProjects, createSeedData } from '../data/seedData';
 import type {
   Cliente,
   ConsumoGeracao,
@@ -24,6 +24,7 @@ import type {
   LocalInstalacao,
   Manutencao,
   Orcamento,
+  PortfolioProject,
   QuoteStatus,
 } from '../types/solar';
 
@@ -39,6 +40,7 @@ interface ErpState {
   manutencoes: Manutencao[];
   consumoGeracao: ConsumoGeracao[];
   leads: LeadSite[];
+  projetosPortfolio: PortfolioProject[];
 }
 
 interface ErpContextValue extends ErpState {
@@ -71,6 +73,14 @@ interface ErpContextValue extends ErpState {
   addLocal: (data: Omit<LocalInstalacao, 'id' | 'ownerId' | 'createdAt'>) => Promise<void>;
   addManutencao: (data: Omit<Manutencao, 'id' | 'ownerId' | 'createdAt'>) => Promise<void>;
   toggleManutencaoStatus: (id: string) => Promise<void>;
+  addProjetoPortfolio: (
+    data: Omit<PortfolioProject, 'id' | 'ownerId' | 'createdAt'>
+  ) => Promise<PortfolioProject>;
+  updateProjetoPortfolio: (
+    id: string,
+    patch: Omit<PortfolioProject, 'id' | 'ownerId' | 'createdAt'>
+  ) => Promise<void>;
+  deleteProjetoPortfolio: (id: string) => Promise<void>;
 }
 
 const ErpContext = createContext<ErpContextValue | null>(null);
@@ -83,9 +93,16 @@ function loadDemoState(): ErpState {
   try {
     const raw = localStorage.getItem(DEMO_STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as ErpState;
+      const parsed = JSON.parse(raw) as Partial<ErpState>;
       if (parsed && Array.isArray(parsed.clientes) && Array.isArray(parsed.orcamentos)) {
-        return parsed;
+        const seed = createSeedData('demo-owner');
+        return {
+          ...seed,
+          ...parsed,
+          projetosPortfolio: Array.isArray(parsed.projetosPortfolio)
+            ? parsed.projetosPortfolio
+            : createInitialPortfolioProjects('demo-owner'),
+        };
       }
     }
   } catch {
@@ -132,6 +149,28 @@ export function ErpProvider({ children }: { children: React.ReactNode }) {
     return () => unsubscribe();
   }, []);
 
+  // Public real-time subscription to portfolio projects (when not in local demo mode)
+  useEffect(() => {
+    if (isDemoMode) return;
+    const unsub = onSnapshot(
+      collection(db, 'projetos_portfolio'),
+      (snap) => {
+        if (snap.empty && !user) {
+          // Keep local/default portfolio visible on public site before owner seeds Firestore
+          return;
+        }
+        const items = snap.docs
+          .map((d) => ({ ...(d.data() as PortfolioProject), id: d.id }))
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        setState((prev) => ({ ...prev, projetosPortfolio: items }));
+      },
+      () => {
+        // Fallback silently to local/seed portfolio if offline
+      }
+    );
+    return () => unsub();
+  }, [isDemoMode, user]);
+
   // Seed Firestore on first owner login if empty, then attach real-time listeners
   useEffect(() => {
     if (!authReady || !user) return;
@@ -155,6 +194,18 @@ export function ErpProvider({ children }: { children: React.ReactNode }) {
           seed.gastos.forEach((item) => batch.set(doc(db, 'fornecimentos_gastos', item.id), item));
           seed.manutencoes.forEach((item) => batch.set(doc(db, 'manutencoes', item.id), item));
           seed.consumoGeracao.forEach((item) => batch.set(doc(db, 'consumo_geracao', item.id), item));
+          await batch.commit();
+        }
+
+        // Seed initial portfolio projects separately if collection is empty
+        const portfolioSnap = await getDocs(collection(db, 'projetos_portfolio'));
+        if (portfolioSnap.empty) {
+          const initialPortfolio = createInitialPortfolioProjects(uid);
+          const batch = writeBatch(db);
+          initialPortfolio.forEach((item) => {
+            const { id: docId, ...docData } = item;
+            batch.set(doc(db, 'projetos_portfolio', docId), docData);
+          });
           await batch.commit();
         }
 
@@ -677,6 +728,86 @@ export function ErpProvider({ children }: { children: React.ReactNode }) {
     [state.manutencoes, user]
   );
 
+  const addProjetoPortfolio = useCallback(
+    async (
+      data: Omit<PortfolioProject, 'id' | 'ownerId' | 'createdAt'>
+    ): Promise<PortfolioProject> => {
+      const id = makeId('proj');
+      const record: PortfolioProject = {
+        ...data,
+        id,
+        ownerId: activeOwnerId,
+        createdAt: new Date().toISOString(),
+      };
+      if (user) {
+        try {
+          const { id: _id, ...docData } = record;
+          await setDoc(doc(db, 'projetos_portfolio', id), docData);
+        } catch (err) {
+          handleFirestoreError(err, OperationType.CREATE, `projetos_portfolio/${id}`);
+        }
+      } else {
+        setState((prev) => ({
+          ...prev,
+          projetosPortfolio: [record, ...prev.projetosPortfolio],
+        }));
+      }
+      return record;
+    },
+    [activeOwnerId, user]
+  );
+
+  const updateProjetoPortfolio = useCallback(
+    async (
+      id: string,
+      patch: Omit<PortfolioProject, 'id' | 'ownerId' | 'createdAt'>
+    ) => {
+      if (user) {
+        try {
+          await updateDoc(doc(db, 'projetos_portfolio', id), {
+            title: patch.title,
+            city: patch.city,
+            category: patch.category,
+            systemType: patch.systemType,
+            powerKwp: patch.powerKwp,
+            modules: patch.modules,
+            annualSavings: patch.annualSavings,
+            summary: patch.summary,
+            images: patch.images,
+          });
+        } catch (err) {
+          handleFirestoreError(err, OperationType.UPDATE, `projetos_portfolio/${id}`);
+        }
+      } else {
+        setState((prev) => ({
+          ...prev,
+          projetosPortfolio: prev.projetosPortfolio.map((item) =>
+            item.id === id ? { ...item, ...patch } : item
+          ),
+        }));
+      }
+    },
+    [user]
+  );
+
+  const deleteProjetoPortfolio = useCallback(
+    async (id: string) => {
+      if (user) {
+        try {
+          await deleteDoc(doc(db, 'projetos_portfolio', id));
+        } catch (err) {
+          handleFirestoreError(err, OperationType.DELETE, `projetos_portfolio/${id}`);
+        }
+      } else {
+        setState((prev) => ({
+          ...prev,
+          projetosPortfolio: prev.projetosPortfolio.filter((item) => item.id !== id),
+        }));
+      }
+    },
+    [user]
+  );
+
   const value = useMemo<ErpContextValue>(
     () => ({
       ...state,
@@ -704,6 +835,9 @@ export function ErpProvider({ children }: { children: React.ReactNode }) {
       addLocal,
       addManutencao,
       toggleManutencaoStatus,
+      addProjetoPortfolio,
+      updateProjetoPortfolio,
+      deleteProjetoPortfolio,
     }),
     [
       state,
@@ -731,6 +865,9 @@ export function ErpProvider({ children }: { children: React.ReactNode }) {
       addLocal,
       addManutencao,
       toggleManutencaoStatus,
+      addProjetoPortfolio,
+      updateProjetoPortfolio,
+      deleteProjetoPortfolio,
     ]
   );
 

@@ -5,6 +5,7 @@ import {
   FileSignature,
   FileSpreadsheet,
   HardHat,
+  Images,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -20,6 +21,7 @@ import { ContractsManager } from './ContractsManager';
 import { ErpDashboard } from './ErpDashboard';
 import { FinancialReports } from './FinancialReports';
 import { InstallationsKanban } from './InstallationsKanban';
+import { PortfolioManager } from './PortfolioManager';
 import { QuotesManager } from './QuotesManager';
 import { SuppliesExpenses } from './SuppliesExpenses';
 
@@ -75,6 +77,12 @@ const MENU_ITEMS: {
     subtitle: 'CRM, múltiplos locais de venda e alertas de manutenção preventiva',
     icon: Users,
   },
+  {
+    id: 'projetos',
+    label: 'Projetos do Site',
+    subtitle: 'Adicione, edite ou remova projetos e galerias de fotos da página Projetos',
+    icon: Images,
+  },
 ];
 
 export function ErpShell({ onBackToSite }: ErpShellProps) {
@@ -100,6 +108,8 @@ export function ErpShell({ onBackToSite }: ErpShellProps) {
         return <FinancialReports />;
       case 'clientes':
         return <ClientsCrm />;
+      case 'projetos':
+        return <PortfolioManager />;
     }
   }
 
